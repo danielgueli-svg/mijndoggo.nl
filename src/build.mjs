@@ -10,6 +10,12 @@ const fmtN = n => n.toLocaleString('nl-NL');
 const pair = id => { const s = breedStat(id); return `${fmtN(s.nl)} NL · ${fmtN(s.eu)} EU`; };
 const byBreeders = (a, b) => breedN(b[0]) - breedN(a[0]) || String(a[1]).localeCompare(String(b[1]), 'nl');
 const SITE = 'https://mijndoggo.nl', OUT = new URL('../dist/', import.meta.url).pathname;
+const HOME = 'https://www.mijndoggo.nl/';
+const homeLd = (title, desc) => `<script type="application/ld+json">${JSON.stringify({ '@context': 'https://schema.org', '@graph': [
+  { '@type': 'Organization', '@id': HOME + '#organization', name: 'Mijndoggo', url: HOME, logo: HOME + 'logo-doghead.png', email: 'info@mijndoggo.nl', address: { '@type': 'PostalAddress', addressLocality: 'Amsterdam', addressCountry: 'NL' } },
+  { '@type': 'WebSite', '@id': HOME + '#website', url: HOME, name: 'Mijndoggo', inLanguage: 'nl-NL', publisher: { '@id': HOME + '#organization' } },
+  { '@type': 'WebPage', '@id': HOME + '#webpage', url: HOME, name: title, description: desc, inLanguage: 'nl-NL', isPartOf: { '@id': HOME + '#website' }, about: { '@id': HOME + '#organization' } },
+] }).replace(/</g, '\\u003c')}</script>`;
 const LANGS = ['nl']; // en = default (no prefix), others under /<lang>/
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' })[c]);
 const GJH = '<a href="https://gypsyjazzhub.com">Gypsy Jazz Hub</a>';
@@ -67,7 +73,7 @@ for (const l of LANGS) {
   const restList = ranked.slice(20).map(breedItem).join('');
   const moreBreeds = restList ? `<details class="more-breeds"><summary>Toon alle rassen</summary><ol class="rasklikker">${restList}</ol></details>` : '';
   const homeBreed = `<div class="card v2 home-breed" data-lang="nl" data-bseg="${esc(T.bSeg)}" data-nohit="${esc(T.nohit)}"><h2 class="card-title">${esc(T.bStep)}</h2><div class="home-find"><input type="search" class="sel bfind" placeholder="${esc(T.searchB)}" aria-label="${esc(T.bStep)}" autocomplete="off" enterkeyhint="search"><ul class="bsug" hidden role="listbox"></ul></div><ol class="rasklikker">${topList}</ol>${moreBreeds}</div>`;
-  write(homePath(l), head(l, T.title, T.desc, homePath) + `<main id="content"><section class="hero"><div class="wrap split"><div class="hero-copy">
+  write(homePath(l), head(l, T.title, T.desc, homePath).replace('</head>', homeLd(T.title, T.desc) + '</head>') + `<main id="content"><section class="hero"><div class="wrap split"><div class="hero-copy">
 <h1>${esc(T.heroH)}</h1><figure class="hero-photo"><img src="/img/hero/golden-retriever-puppy-320.webp" srcset="/img/hero/golden-retriever-puppy-320.webp 320w, /img/hero/golden-retriever-puppy-640.webp 640w" sizes="(max-width: 599px) 200px, 360px" width="640" height="480" fetchpriority="high" decoding="async" alt="Golden retriever-pup die op een houten vloer ligt"><figcaption><a href="https://commons.wikimedia.org/wiki/File:Golden_Retriever_Puppy_12weeks.JPG" rel="nofollow noopener">Foto</a>: Beatrice Milek, <a href="https://creativecommons.org/licenses/by/3.0" rel="license nofollow noopener">CC BY 3.0</a></figcaption></figure><p class="hero-line">${esc(T.heroSub)}</p><p class="pup-counter" data-scope="all" hidden><strong class="pc-nl"></strong> Nederlandse fokkers en <strong class="pc-eu"></strong> fokkers in heel Europa plus het VK</p><div class="hero-story">${story(T)}</div>
 </div>${homeBreed}</div></section>
 ${sections(T, l, cs, true)}<script src="/home.js" defer></script><script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token":"8e1136cf637345998ad9c91fa1f40765"}'></script></body></html>`);
